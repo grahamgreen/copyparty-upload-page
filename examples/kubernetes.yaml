@@ -1,0 +1,43 @@
+# The page as a ConfigMap, mounted into a copyparty pod. Make both ConfigMaps from the top folder:
+#   kubectl create configmap copyparty-upload-page --from-file=index.html
+#   kubectl create configmap copyparty-config --from-file=examples/copyparty.conf
+#
+# copyparty.conf holds the password, so use a Secret for it in real use. This has no Service or
+# Ingress, and emptyDir loses the files with the pod: use a PersistentVolumeClaim to keep them.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: copyparty
+spec:
+  replicas: 1
+  strategy: { type: Recreate }      # two copies must not share one index
+  selector:
+    matchLabels: { app: copyparty }
+  template:
+    metadata:
+      labels: { app: copyparty }
+    spec:
+      securityContext: { runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000 }
+      initContainers:
+        - name: folders
+          image: busybox:1.36
+          command: ["mkdir", "-p", "/w/inbox"]
+          volumeMounts:
+            - { name: data, mountPath: /w }
+      containers:
+        - name: copyparty
+          image: copyparty/ac:1.20.29
+          ports:
+            - containerPort: 3923
+          volumeMounts:
+            - { name: data, mountPath: /w }
+            - { name: config, mountPath: /cfg/copyparty.conf, subPath: copyparty.conf }
+            # No subPath here, so a change to the page goes live without a restart.
+            - { name: upload-page, mountPath: /up, readOnly: true }
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: config
+          configMap: { name: copyparty-config }
+        - name: upload-page
+          configMap: { name: copyparty-upload-page }
