@@ -13,15 +13,34 @@ Tap **Upload**, pick photos or files, and get a link to each one with a **Copy**
 
 ## Setup
 
-Put `index.html` in a folder of its own, and share that folder next to the one that takes uploads:
+New to copyparty? This downloads copyparty and the page, and starts both (it needs Python 3):
 
 ```sh
 mkdir upload-page inbox
-cp /path/to/index.html upload-page/
+curl -LO https://github.com/9001/copyparty/releases/latest/download/copyparty-sfx.py
+curl -L -o upload-page/index.html https://raw.githubusercontent.com/grahamgreen/copyparty-upload-page/main/index.html
 python3 copyparty-sfx.py -e2dsa -v ./upload-page:/up:h -v ./inbox:/inbox:rw
 ```
 
 Then open <http://localhost:3923/up/>.
+
+`-e2dsa` tells copyparty to index the files, so it remembers uploads across restarts. `-v` shares a
+folder: local path, then the address it appears at, then who may do what.
+
+### Already running copyparty?
+
+Put `index.html` in a folder of its own and add that folder to your config, next to the folder
+that takes uploads:
+
+```
+[/up]
+  /path/to/upload-page
+  accs:
+    h: *              # or a user name, to make people log in
+```
+
+Or on the command line: `-v /path/to/upload-page:/up:h`. If your upload folder is not `/inbox/`,
+see [Choosing the folder](#choosing-the-folder).
 
 - **`h` is what makes `/up/` open the page.** With `r`, copyparty shows a file list instead.
 - **This example lets anyone who can reach it upload and read.** [`examples/copyparty.conf`](examples/copyparty.conf) has a login.
