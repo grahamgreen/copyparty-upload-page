@@ -1,6 +1,6 @@
 # copyparty-upload-page
 
-A one-button upload page for [copyparty](https://github.com/9001/copyparty), made for phones.
+A one-button upload page for [copyparty](https://github.com/9001/copyparty): made for phones, works in the browser.
 Tap **Upload**, pick photos or files, and get a link to each one with a **Copy** button.
 
 <img src="screenshot.png" width="320" alt="The page on a phone: a large Upload button, and below it two uploaded files, each with its link and a Copy button">
